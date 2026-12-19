@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Health</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap">
+    <!-- Leaflet CSS for free interactive map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+</head>
+<body>
+    <aside id="sidebar">
+        <div class="sb-inner">
+            <div class="sb-top">
+                <span class="sb-title" style="font-weight: bold;">Health</span>
+                <button id="sidebar-toggle" class="icon-btn" type="button" aria-label="Close sidebar">
+                    <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+                </button>
+            </div>
+
+            <button id="new-chat-btn" type="button">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                <strong>New chat</strong>
+            </button>
+
+            <nav aria-label="Sections">
+                <button class="nav-btn active" type="button" data-view="advisor">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.7 7L4 20l1.1-4.6A8 8 0 1 1 21 12Z"/></svg>
+                    Advisor
+                </button>
+                <button class="nav-btn" type="button" data-view="hospitals">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+                    Find Hospitals
+                </button>
+                <button class="nav-btn" type="button" data-view="help">
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg>
+                    Help
+                </button>
+            </nav>
+
+            <p class="sb-foot" style="font-weight: 1000;">Free AI self-care guide — not a replacement for professional medical care. Please seek care as soon as possible if the symptoms starts to worsen.</p>
+        </div>
+    </aside>
+    <div id="backdrop"></div>
+
+    <button id="sidebar-open" class="icon-btn" type="button" aria-label="Open sidebar">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+    </button>
+
+    <main>
+        <!-- ===== View 1: Advisor ===== -->
+        <section id="view-advisor" class="view active">
+            <div id="chat-messages" aria-live="polite"></div>
+
+            <div id="welcome-screen">
+                <h1>Where should we begin?</h1>
+
+                <div id="chat-box">
+                    <input id="user-input" type="text" placeholder="Tell me about your symptoms" autocomplete="on">
+                    <button id="send-btn" type="button" aria-label="Send" disabled>
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                    </button>
+                </div>
+
+                <div class="pills">
+                    <button class="pill" type="button" data-prompt="I've had a headache and a sore throat for two days.">I have a headache and sore throat, what should I do?</button>
+                    <button class="pill" type="button" data-prompt="What home remedies can help with a mild cold?">Home remedies for a cold</button>
+                    <button class="pill" type="button" data-prompt="When should I see a doctor about a fever?">When to see a doctor?</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- View 2: Find Hospitals (Leaflet.js route finder) -->
+        <section id="view-hospitals" class="view">
+            <h2>Find hospitals</h2>
+
+            <div class="route-form">
+                <!-- Starting point -->
+                <div class="field">
+                    <span class="field-label">Starting point</span>
+                    <div class="field-row">
+                        <div class="place-input-wrap">
+                            <input id="origin-input" type="text" placeholder="The location that you want to start from." autocomplete="on" aria-label="Starting point">
+                        </div>
+                        <button id="origin-search-btn" class="search-btn" type="button">Search</button>
+                    </div>
+                    <div class="origin-actions">
+                        <button id="near-me-btn" class="btn" type="button">Use my location</button>
+                    </div>
+                    <span id="origin-status" class="origin-status" aria-live="polite"></span>
+                </div>
+
+                <!-- Destination -->
+                <div class="field">
+                    <span class="field-label">Hospital or clinic</span>
+                    <div class="field-row">
+                        <div class="place-input-wrap">
+                            <input id="destination-input" type="text" placeholder="Hospital, clinic that you wish to visit." autocomplete="on" aria-label="Hospital or destination">
+                        </div>
+                        <button id="destination-search-btn" class="search-btn" type="button">Search</button>
+                    </div>
+                    <span id="destination-status" class="origin-status" aria-live="polite"></span>
+                </div>
+
+                <div class="field">
+                    <label class="field-label" for="travel-mode">Travel mode</label>
+                    <select id="travel-mode" aria-describedby="travel-mode-note">
+                        <option value="driving">Driving</option>
+                        <option value="walking" disabled>Walking (Only available on Google Maps *it varies*)</option>
+                        <option value="cycling" disabled>Cycling (Only available on Google Maps *it varies*)</option>
+                    </select>
+                    <span id="travel-mode-note" class="field-note"><b>The public routing demo currently supports driving only.</b></span>
+                </div>
+            </div>
+
+            <!-- Distance and travel time appear here -->
+            <div id="route-summary" aria-live="polite">
+                <span id="route-summary-text">Search for hospitals or clinics. Add a starting point for a driving route.</span>
+                <a id="google-maps-link" class="google-maps-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open in Google Maps</a>
+            </div>
+
+            <div class="map-wrap">
+                <span id="map-hint" role="status">Loading map…</span>
+                <div id="hospital-map"></div>
+            </div>
+        </section>
+
+        <!-- View 3: Help -->
+        <section id="view-help" class="view">
+            <div class="page">
+                <h2>Help section</h2>
+                <p>Health is a free AI guide. Describe how you feel and it organizes your symptoms and suggests safe, general self-care steps.</p>
+                <p><b>Caution:</b> this is an AI, not a doctor. For severe or lasting symptoms, see a medical professional.</p>
+
+                <h2>How to use it (step-by-step):</h2>
+                <ol class="steps">
+                    <li>1.Describe your symptoms in the Advisor. Be as specific as you can: what, where, and for how long.</li>
+                    <li>2.Read the guidance and self-care suggestions.</li>
+                    <li>3.If your symptoms are serious or don't improve, use the Find Hospitals tab to locate hospitals near you. Please seek help as soon as possible.</li>
+                </ol>
+
+                <h3>Try an example</h3>
+                <div class="examples">
+                    <button class="example" type="button" data-prompt="I've had a dry cough and mild fever for three days. What could be going on?">I've had a dry cough and mild fever for three days.</button>
+                    <button class="example" type="button" data-prompt="What home remedies can help with an upset stomach?">What home remedies help an upset stomach?</button>
+                    <button class="example" type="button" data-prompt="When should I see a doctor about a headache?">When should I see a doctor about a headache?</button>
+                    <button class="example" type="button" data-prompt="My lower back hurts after sitting all day. What can I do at home?">My lower back hurts after sitting all day.</button>
+                    <button class="example" type="button" data-prompt="I can't sleep well lately. What self-care steps could help?">I can't sleep well lately. What can I try?</button>
+                    <button class="example" type="button" data-prompt="Which symptoms mean I should go to the emergency room?">Which symptoms mean I should go to the ER?</button>
+                </div>
+
+                <div class="contact">
+                    <p><b>Questions or problems?</b> Email <a href="mailto:doangiaan06@outlook.com">doangiaan06@outlook.com</a>.</p>
+                    <p>Replies can take 1–2 weeks. Sorry for the wait.</p>
+                    <div style="width: 300px; padding: 15px; border: 1px solid #ccc; border-radius: 5px;">
+                        <p>Note: this is a non-profit passion project, so don't blame me pls :)</p>
+                        <p>Also, this is vibecoded with Claude Google Gemini as the main AI, pls expect errors</p>
+                        <p>I just want to use AI to help people</p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="script.js"></script>
+</body>
+</html>

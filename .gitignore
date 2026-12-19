@@ -1,0 +1,9 @@
+# Private settings: holds the Gemini API key
+config.php
+api.php
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
