@@ -22,7 +22,7 @@ $(function () {
     }
     $('.nav-btn').on('click', function () { showView($(this).data('view')); });
 
-    // ---------- Hospital map and routing ----------
+    // ---------- Hospital map and routing (Leafelet) ----------
     var hospitalMap = null;
     var originPoint = null;
     var destinationPoint = null;
